@@ -1,0 +1,65 @@
+data:
+  # Point this to your OHLCV CSV.
+  csv_path: "data/eurusd_1h.csv"
+  timestamp_col: "timestamp"
+  tz: "UTC"
+
+features:
+  # Rolling windows are in bars (so with 1h bars, 24 = 1 day).
+  returns_lags: [1, 2, 3, 6, 12, 24]
+  rsi_windows: [7, 14]
+  atr_windows: [14]
+  sma_windows: [10, 20, 50]
+  ema_windows: [10, 20, 50]
+  bb_windows: [20]
+  bb_std: 2.0
+
+labeling:
+  horizon: 3          # bars ahead
+  threshold: 0.0005   # ~5 bps; tune per timeframe
+  task: "classification"  # classification | regression
+
+splits:
+  mode: "walk_forward"
+  train_bars: 5000
+  val_bars: 1000
+  test_bars: 1000
+  step_bars: 1000
+  embargo_bars: 3
+
+model:
+  kind: "logreg"  # logreg | lstm | transformer
+  logreg:
+    C: 1.0
+    max_iter: 200
+  lstm:
+    seq_len: 64
+    hidden_size: 64
+    num_layers: 2
+    dropout: 0.2
+  transformer:
+    seq_len: 128
+    d_model: 64
+    nhead: 4
+    num_layers: 3
+    dropout: 0.1
+
+training:
+  seed: 42
+  batch_size: 256
+  epochs: 30
+  lr: 0.001
+  weight_decay: 1.0e-4
+  early_stopping_patience: 5
+
+backtest:
+  initial_cash: 100000.0
+  trade_size: 10000.0
+  spread_bps: 1.0
+  slippage_bps: 0.5
+  fee_per_trade: 0.0
+  max_position: 1   # -1 short, +1 long for now
+
+artifacts:
+  dir: "artifacts"
+
